@@ -57,7 +57,7 @@ Ejemplo:
 ```json
 {
   "nombre": "Nombre del lead",
-  "email": "persona@email.com",
+  "email": "participant@example.com",
   "estado": "cerrado",
   "producto": "PDC"
 }
@@ -81,7 +81,7 @@ Ejemplo:
 ```json
 {
   "nombre": "Nombre del participante",
-  "email": "persona@email.com",
+  "email": "participant@example.com",
   "email_id": "02-mochila"
 }
 ```
@@ -110,7 +110,7 @@ Respuesta esperada:
 ```json
 {
   "status": "sent",
-  "email": "persona@email.com",
+  "email": "participant@example.com",
   "email_id": "02-mochila"
 }
 ```

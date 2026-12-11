@@ -1,5 +1,8 @@
 # Reporte de Prueba Real en Producción: Voluntariado Onboarding
 
+> Privacy note: contact fields in this historical test report have been redacted for public presentation. The recorded test outcomes are unchanged.
+
+
 ## 1. Contexto de la Prueba
 - Rama feature `feature/voluntariado-onboarding-v1` mergeada exitosamente a `main`.
 - Backend productivo desplegado automáticamente en Render.
@@ -13,8 +16,8 @@
 ```json
 {
   "nombre": "Prueba Voluntariado",
-  "email": "neyenfrandino1+voluntariado-test@gmail.com",
-  "whatsapp": "+5491122334455",
+  "email": "[redacted email]",
+  "whatsapp": "[redacted phone]",
   "estado": "Cerrado",
   "producto": "VOLUNTARIADO",
   "fecha_reserva": "2026-06-08T10:00:00",
