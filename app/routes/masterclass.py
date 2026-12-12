@@ -1,6 +1,8 @@
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+
+from app.core.security import require_onboarding_secret
 
 from app.schemas.masterclass import MasterclassAccessPayload, MasterclassReminderPayload
 from app.services.masterclass_service import (
@@ -17,6 +19,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(
     prefix="/api/v1/automatizacion/masterclass",
     tags=["masterclass"],
+    dependencies=[Depends(require_onboarding_secret)],
 )
 
 

@@ -1,7 +1,9 @@
 import logging
 from datetime import datetime
 
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
+
+from app.core.security import require_onboarding_secret, validate_shared_secret
 
 from app.core.config import settings
 from app.schemas.onboarding import (
@@ -290,7 +292,7 @@ def validate_claimed_email_item(item: dict) -> tuple[int | None, str | None, str
     return parsed_row_number, parsed_email, parsed_email_id
 
 
-@router.post("")
+@router.post("", dependencies=[Depends(require_onboarding_secret)])
 def onboarding_webhook(lead: LeadWebhookPayload) -> dict:
     """Procesa el webhook del CRM y dispara onboarding si el lead califica."""
     estado_normalizado = (lead.estado or "").strip().lower()
@@ -376,14 +378,7 @@ def process_scheduled_emails(
     payload: ProcessScheduledEmailsPayload | None = None,
     x_cron_secret: str | None = Header(default=None, alias="X-Cron-Secret"),
 ) -> dict:
-    if settings.pdc_cron_secret:
-        if x_cron_secret != settings.pdc_cron_secret:
-            raise HTTPException(status_code=401, detail="Unauthorized")
-    else:
-        logger.warning(
-            "PDC_CRON_SECRET no esta definida. "
-            "process-scheduled-emails se ejecuta sin proteccion."
-        )
+    validate_shared_secret(settings.pdc_cron_secret, x_cron_secret)
 
     payload = payload or ProcessScheduledEmailsPayload()
     now = parse_pdc_datetime(payload.now) if payload.now else datetime.now(PDC_TIMEZONE)
@@ -503,7 +498,7 @@ def process_scheduled_emails(
     }
 
 
-@router.post("/preview-schedule")
+@router.post("/preview-schedule", dependencies=[Depends(require_onboarding_secret)])
 def preview_schedule(payload: PreviewSchedulePayload) -> dict:
     llegada = parse_pdc_datetime(payload.fecha_llegada)
     if not llegada:
@@ -539,7 +534,7 @@ def preview_schedule(payload: PreviewSchedulePayload) -> dict:
     }
 
 
-@router.post("/send-email")
+@router.post("/send-email", dependencies=[Depends(require_onboarding_secret)])
 def send_onboarding_email(payload: SendEmailPayload) -> dict:
     try:
         send_result = _send_pdc_email(
@@ -567,7 +562,7 @@ def send_onboarding_email(payload: SendEmailPayload) -> dict:
     }
 
 
-@router.post("/voluntariado/preview-schedule")
+@router.post("/voluntariado/preview-schedule", dependencies=[Depends(require_onboarding_secret)])
 def voluntariado_preview_schedule(lead: LeadWebhookPayload) -> dict:
     """Valida el payload de Voluntariado y genera un preview del cronograma."""
     estado_normalizado = (lead.estado or "").strip().lower()
@@ -628,7 +623,7 @@ def voluntariado_preview_schedule(lead: LeadWebhookPayload) -> dict:
     }
 
 
-@router.post("/voluntariado")
+@router.post("/voluntariado", dependencies=[Depends(require_onboarding_secret)])
 def onboarding_webhook_voluntariado(lead: LeadWebhookPayload) -> dict:
     """Procesa el webhook del CRM para Voluntariado y dispara el onboarding."""
     estado_normalizado = (lead.estado or "").strip().lower()

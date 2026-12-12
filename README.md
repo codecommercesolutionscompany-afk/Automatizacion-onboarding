@@ -25,10 +25,7 @@ PDC_CRON_SECRET=
 
 `PDC_SHEET_WEBHOOK_URL` permite registrar en Google Sheets los emails enviados correctamente.
 
-`PDC_CRON_SECRET` protege el procesador de emails programados. Si esta definido,
-`POST /api/v1/automatizacion/onboarding/process-scheduled-emails` debe recibir el
-header `X-Cron-Secret` con el mismo valor. Si no esta definido, el endpoint queda
-habilitado para desarrollo local y el backend loguea un warning.
+`PDC_CRON_SECRET` es obligatorio para el procesador de emails programados. El header `X-Cron-Secret` debe coincidir; sin configuración el servicio rechaza la solicitud.
 
 ## Correr local
 
@@ -102,7 +99,7 @@ Ejemplo:
 }
 ```
 
-Si `PDC_CRON_SECRET` esta configurado, el header `X-Cron-Secret` es obligatorio.
+El header `X-Cron-Secret` es obligatorio.
 Si falta o no coincide, devuelve `401`.
 
 Respuesta esperada:
@@ -162,3 +159,7 @@ El `Dockerfile` es compatible con Render y usa `PORT` cuando la plataforma lo pr
 python -m compileall app
 uvicorn app.main:app --reload
 ```
+
+## Seguridad y migración de integraciones
+
+Configurar `ONBOARDING_API_SECRET` (secreto aleatorio de al menos 32 bytes) en el backend y en los llamadores de servidor de onboarding y masterclass. Enviar `X-Onboarding-Secret` en todas las rutas de esos grupos excepto el procesador programado, que conserva `X-Cron-Secret` y requiere `PDC_CRON_SECRET`. No guardar secretos en el frontend. Los endpoints fallan de forma cerrada si falta configuración; `/debug/env` fue retirado. Antes de integrar en main, actualizar CRM, Apps Script y otros llamadores y validar con servicios simulados. No realizar envíos reales durante pruebas.
